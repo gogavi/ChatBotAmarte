@@ -153,10 +153,15 @@ const onlyExtra = ensurePromoBlockOnExactQuote(
 assert.ok(!onlyExtra.includes("DESCUENTO ESPECIAL"));
 const packAndExtra = ensurePromoBlockOnExactQuote(
   "Decoración $120.000.\n4 h: $240.000",
-  withExtras.rateAmounts
+  withExtras.rateAmounts,
+  null,
+  "¿tienen descuentos?"
 );
-assert.ok(packAndExtra.includes("DESCUENTO ESPECIAL"));
-assert.ok(packAndExtra.includes("$180.000"));
+assert.ok(packAndExtra.includes("Abono del 50%"));
+assert.ok(packAndExtra.includes("$192.000"));
+assert.ok(packAndExtra.includes("$216.000"));
+assert.ok(!packAndExtra.includes("$180.000"));
+assert.ok(!packAndExtra.includes("$288.000"));
 assert.ok(withExtras.addendum.includes("120.000") || withExtras.addendum.includes("120000"));
 const kept = finishLandingReply(
   withExtras,

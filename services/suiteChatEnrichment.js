@@ -78,6 +78,8 @@ function stripPaymentPromoBlocks(text) {
     /\n*(?:🔥\s*)?¡?DESCUENTO ESPECIAL!?/i,
     /\n*##\s*[^\n]*[Qq]uieres ahorrar[^\n]*/i,
     /\n*¿?QUIERES AHORRAR AÚN MÁS\??/i,
+    /\n*##\s*[^\n]*Abono del 50%[^\n]*/i,
+    /\n*##\s*[^\n]*Pago del 100%[^\n]*/i,
     /\n*─{3,}/,
   ];
   let cut = -1;
@@ -94,7 +96,43 @@ function stripPaymentPromoBlocks(text) {
 }
 
 /**
- * Montos que promo-amarte calcula de la hora. El abono/25% de lista no se les pega.
+ * Quita porcentajes que ya no existen (y el 10% “adicional” solo sobre el saldo).
+ * @param {string} text
+ * @returns {string}
+ */
+function stripInventedDiscountPercents(text) {
+  return String(text || "")
+    .split("\n")
+    .filter(
+      (line) =>
+        !/25\s*%/.test(line) &&
+        !/15\s*%/.test(line) &&
+        !/10%\s*adicional/i.test(line)
+    )
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/**
+ * El cliente preguntó por descuento, abono o forma de pago.
+ * @param {unknown} message
+ * @returns {boolean}
+ */
+function messageAsksForDiscount(message) {
+  const t = String(message || "");
+  if (!t.trim()) return false;
+  if (/descuento/i.test(t)) return true;
+  if (/\babono\b/i.test(t)) return true;
+  if (/25\s*%/.test(t)) return true;
+  if (/forma de pago/i.test(t)) return true;
+  if (/pag(?:ar|o|ue)\s+(?:el\s+)?(?:100|total)/i.test(t)) return true;
+  if (/\bpromoci[oó]n(?:es)?\b/i.test(t)) return true;
+  return false;
+}
+
+/**
+ * Montos que promo-amarte calcula de la hora. El abono del hospedaje no se les pega.
  * @param {import("../config/landings").Landing | null | undefined} landing
  * @param {number} total
  * @returns {boolean}
@@ -117,27 +155,33 @@ function isPromoAmarteComputedAmount(landing, total) {
 }
 
 /**
- * Si hay cotización exacta, asegura el bloque canónico de abono/25% (con títulos ##).
- * Reemplaza versiones planas de la IA. No aplica a Promo Jacuzzi, a las cifras
- * de promo-amarte (1 h, 2 h y 3 h) ni a listas de packs.
+ * Si preguntaron por descuento y hay una cotización de hospedaje, anexa el 10% o el 20%.
+ * Si no preguntaron, no lo ofrece. No aplica a Promo Jacuzzi, a extras solos,
+ * a las cifras de promo-amarte (1 h, 2 h y 3 h) ni a listas de packs.
  * @param {string} reply
  * @param {Set<number> | undefined} allowAmounts
  * @param {import("../config/landings").Landing | null} [landing]
+ * @param {unknown} [userMessage]
  * @returns {string}
  */
-function ensurePromoBlockOnExactQuote(reply, allowAmounts, landing) {
+function ensurePromoBlockOnExactQuote(reply, allowAmounts, landing, userMessage) {
   let text = String(reply || "");
   if (!text.trim()) return text;
 
+  const asked = messageAsksForDiscount(userMessage);
+
   // Promo Jacuzzi: no acumular; además limpia si la IA inventó descuentos
   if (isPromoJacuzziQuoteText(text)) {
-    return stripPaymentPromoBlocks(text);
+    return stripInventedDiscountPercents(stripPaymentPromoBlocks(text));
   }
+
+  text = stripInventedDiscountPercents(stripPaymentPromoBlocks(text));
+  if (!asked) return text;
 
   const packPriceLines =
     (text.match(/(4|6|8|12)\s*h[^\n]*\$[\d.]+/gi) || []).length +
     (text.match(/D[ií]a hotelero[^\n]*\$[\d.]+/gi) || []).length;
-  // Lista de packs (varios precios): no anexar oferta de abono/25%.
+  // Lista de packs (varios precios): no anexar el descuento de un solo hospedaje.
   if (packPriceLines >= 2) return text;
 
   // Cotización exacta típica: una sola línea pack + monto
@@ -173,14 +217,15 @@ function ensurePromoBlockOnExactQuote(reply, allowAmounts, landing) {
  * @param {unknown} suiteShowcase
  * @returns {{ reply: string; suiteVideo: { id: string; title: string; videoUrl: string } | null }}
  */
-function enrichChatReply(reply, suiteShowcase, allowAmounts, landing) {
+function enrichChatReply(reply, suiteShowcase, allowAmounts, landing, userMessage) {
   const sanitized = sanitizeProductLinksInReply(reply);
   let suiteVideo =
     resolveSuiteVideoFromShowcase(suiteShowcase) || sanitized.suiteVideo;
   const withPromo = ensurePromoBlockOnExactQuote(
     sanitized.text,
     allowAmounts,
-    landing
+    landing,
+    userMessage
   );
   return { reply: withPromo, suiteVideo };
 }
@@ -189,6 +234,8 @@ function enrichChatReply(reply, suiteShowcase, allowAmounts, landing) {
   sanitizeProductLinksInReply,
   resolveSuiteVideoFromShowcase,
   stripPaymentPromoBlocks,
+  stripInventedDiscountPercents,
+  messageAsksForDiscount,
   ensurePromoBlockOnExactQuote,
   enrichChatReply,
 };

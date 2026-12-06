@@ -19,3 +19,11 @@
 ## Códigos y condiciones especiales
 
 - Si aparece un código en este documento, puedes confirmar que existe y remitir a WhatsApp o a la web para aplicación. No inventes descuentos ni precios que no estén en `room_rates`.
+
+## Descuentos de hospedaje
+
+Solo estas dos reglas, y solo al hospedaje. No aplican a persona adicional, decoración, hora suelta ni otros extras.
+- Abono del 50%: 10% de descuento sobre el hospedaje.
+- Pago del 100%: 20% de descuento sobre el hospedaje.
+No las menciones si no preguntan por descuento, abono o forma de pago.
+No inventes otros porcentajes, condiciones ni vigencias. El descuento sale del valor del hospedaje, no solo del saldo en el hotel.

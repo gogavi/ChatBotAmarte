@@ -300,11 +300,13 @@ function promoQuoteLines(landing) {
       const amounts = promoAmarteAmounts(terms);
       const discount = terms.threeHourDiscount;
       return [
-        `Oferta de esta landing (promo-amarte): la hora suelta se paga a ${formatCop(terms.hourPrice)}.`,
-        `1 hora y 2 horas se pagan completas, sin el descuento de 3 horas. 2 horas: ${formatCop(amounts.twoHours)}.`,
-        `Si reservan ${amounts.hours} horas, la base es ${amounts.hours} × ${formatCop(terms.hourPrice)} = ${formatCop(amounts.base)}.`,
-        `Si abonan el ${discount.depositSharePercent}% (${formatCop(amounts.depositPayNow)} ahora), el descuento es del ${discount.depositDiscountPercent}% y el total queda en ${formatCop(amounts.depositTotal)}. El resto (${formatCop(amounts.depositPayAtHotel)}) se paga en el hotel.`,
-        `Si pagan el total, el descuento es del ${discount.fullDiscountPercent}% y pagan ${formatCop(amounts.fullTotal)}.`,
+        `Oferta de esta landing (promo-amarte): la hora suelta se paga a ${formatCop(terms.hourPrice)}. Es un extra: no tiene descuento.`,
+        `1 hora y 2 horas se pagan completas. 2 horas: ${formatCop(amounts.twoHours)}.`,
+        `Si reservan ${amounts.hours} horas, el hospedaje base es ${amounts.hours} × ${formatCop(terms.hourPrice)} = ${formatCop(amounts.base)}.`,
+        `Si abonan el ${discount.depositSharePercent}% de ese hospedaje (${formatCop(amounts.depositPayNow)} ahora), el descuento es del ${discount.depositDiscountPercent}% sobre el hospedaje y el total queda en ${formatCop(amounts.depositTotal)}. El resto (${formatCop(amounts.depositPayAtHotel)}) se paga en el hotel.`,
+        `Si pagan el 100%, el descuento es del ${discount.fullDiscountPercent}% sobre el hospedaje y pagan ${formatCop(amounts.fullTotal)}.`,
+        "Esos descuentos aplican solo a ese hospedaje. No aplican a la hora suelta ni a otros extras.",
+        "No los menciones si no preguntan por descuento, abono o forma de pago.",
         "Esos montos salen solo de la hora y de esos porcentajes. No uses otra base de 3 horas ni otro descuento.",
         "Los packs de 4 h en adelante salen de room_rates. Si no hay fila, no inventes el monto.",
       ];

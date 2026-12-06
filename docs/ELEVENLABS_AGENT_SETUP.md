@@ -52,6 +52,9 @@ Configura en ElevenLabs estas variables (el backend las envía en cada sesión):
 11. No afirmar que una reserva quedó confirmada si el backend no lo confirma.
 12. Pronunciar montos en palabras (usar `spokenPrice` de la herramienta de catálogo).
 13. Máximo una pregunta principal por turno.
+14. Descuentos, solo si preguntan por descuento, abono o forma de pago, y solo sobre el hospedaje: abono del 50% → 10%; pago del 100% → 20%. No aplican a persona adicional, decoración ni hora suelta. No inventes otros porcentajes. La Promo Jacuzzi no se acumula con esos descuentos.
+
+El prompt oral vive en el dashboard de ElevenLabs, no en este repo. Hay que pegar allí la regla 14 a mano. Este archivo no lo publica.
 
 Reutiliza el tono y las reglas comerciales de:
 

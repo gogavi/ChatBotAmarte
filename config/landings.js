@@ -96,8 +96,9 @@ const LANDINGS = Object.freeze([
     url: "https://microservicio-promo-suite-amarte.vercel.app",
     aliasUrls: Object.freeze(["https://promoamarte.amartesuite.com"]),
     kind: "product",
-    // Hora suelta a 30000. Las 3 h de la landing son hours * PRICE_PER_HOUR.
-    // Abono 50%: total base * 0.9. Pago total: base * 0.8.
+    // Hora suelta a 30000: es extra, sin descuento.
+    // Las 3 h son hospedaje (hours * hora). Abono 50% → 10% de esa base.
+    // Pago del 100% → 20% de esa base.
     offer: "promo-amarte",
     promoAmarte: Object.freeze({
       hourPrice: 30000,
