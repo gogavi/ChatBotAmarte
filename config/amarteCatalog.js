@@ -276,7 +276,7 @@ const pricing = {
 /**
  * Promo Jacuzzi. `price` es la tarifa de esas horas en la landing promo-suite-jacuzzi.
  * En las demás landings no se cita: ahí manda room_rates.
- * También clasifica la prerreserva para no apilar el 25%.
+ * También clasifica la prerreserva para no apilar el 10% ni el 20% de hospedaje.
  */
 const promoJacuzzi = Object.freeze({
   name: "Promo Jacuzzi",

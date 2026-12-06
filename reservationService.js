@@ -478,36 +478,52 @@ function isPromoJacuzziBooking(row) {
 }
 
 /**
- * Bloque de oferta canónica: abono 50% (+10% hotel) y pago total con 25% dto.
- * Títulos con ## para que el widget los pinte en magenta + emojis.
- * @param {number} totalCop precio de lista
+ * Abono del 50% → 10% sobre el hospedaje. Pago del 100% → 20% sobre el hospedaje.
+ * El abono es la mitad del valor de lista. El 10% sale de ese hospedaje, no del saldo.
+ * @param {number} lodgingCop
+ * @param {number} [abonoOpt]
+ * @returns {{ lodging: number; depositPayNow: number; depositTotal: number; depositPayAtHotel: number; fullTotal: number } | null}
+ */
+function lodgingPaymentQuote(lodgingCop, abonoOpt) {
+  const lodging =
+    Number.isFinite(lodgingCop) && lodgingCop > 0 ? Math.round(lodgingCop) : 0;
+  if (!lodging) return null;
+  const depositPayNow =
+    Number.isFinite(abonoOpt) && abonoOpt > 0
+      ? Math.round(abonoOpt)
+      : Math.round(lodging * 0.5);
+  const depositTotal = Math.round(lodging * 0.9);
+  const fullTotal = Math.round(lodging * 0.8);
+  return {
+    lodging,
+    depositPayNow,
+    depositTotal,
+    depositPayAtHotel: Math.max(depositTotal - depositPayNow, 0),
+    fullTotal,
+  };
+}
+
+/**
+ * Formas de pago del hospedaje. Títulos con ## para que el widget los pinte.
+ * No aplica a extras (persona adicional, decoración, hora suelta).
+ * @param {number} totalCop precio de lista del hospedaje
  * @param {{ abono?: number; includeCheckoutLine?: boolean }} [opts]
  * @returns {string}
  */
 function formatQuoteWithPaymentOptions(totalCop, opts = {}) {
-  const total =
-    Number.isFinite(totalCop) && totalCop > 0 ? Math.round(totalCop) : 0;
-  if (!total) {
+  const quote = lodgingPaymentQuote(totalCop, opts.abono);
+  if (!quote) {
     return "";
   }
-  const abonoOpt = opts.abono;
-  const abono =
-    Number.isFinite(abonoOpt) && abonoOpt > 0
-      ? Math.round(abonoOpt)
-      : Math.round(total * 0.5);
-  const restante = Math.max(total - abono, 0);
-  // 10% de descuento adicional sobre el saldo a pagar en el hotel
-  const hotelConDto = Math.round(restante * 0.9);
-  const totalConDto = Math.round(total * 0.75);
   const lines = [
-    `## 🔥 ¡DESCUENTO ESPECIAL!`,
-    `Separa tu reserva abonando solo el **50%** (**${formatCop(abono)}**)`,
-    `y al llegar al hotel recibes un **10% adicional** de descuento. 💖🥂`,
-    `Valor a pagar en el hotel: **${formatCop(hotelConDto)}**`,
+    `## Abono del 50%`,
+    `Si abonas el **50%** ahora (**${formatCop(quote.depositPayNow)}**), el hospedaje queda con **10%** de descuento: **${formatCop(quote.depositTotal)}**.`,
+    `En el hotel pagas **${formatCop(quote.depositPayAtHotel)}**.`,
+    `Este descuento aplica **solo al hospedaje**. No aplica a extras (persona adicional, decoración, hora suelta).`,
     ``,
-    `## 💎 ¿Quieres ahorrar aún más?`,
-    `Paga el total hoy y llévate **25% OFF**. ✨`,
-    `Valor a pagar: **${formatCop(totalConDto)}**`,
+    `## Pago del 100%`,
+    `Si pagas el **100%** ahora, el descuento es del **20%** sobre el hospedaje: **${formatCop(quote.fullTotal)}**.`,
+    `Tampoco aplica a los extras.`,
   ];
   if (opts.includeCheckoutLine) {
     lines.push(
@@ -521,7 +537,7 @@ function formatQuoteWithPaymentOptions(totalCop, opts = {}) {
 }
 
 /**
- * Mensaje post-prerreserva de Promo Jacuzzi (sin 10%/25% adicionales).
+ * Mensaje post-prerreserva de Promo Jacuzzi (sin el 10% ni el 20% de hospedaje).
  * @param {{ nombre?: unknown; precio?: unknown }} row
  * @returns {string}
  */
@@ -537,7 +553,7 @@ function buildPromoJacuzziConfirmMessage(row) {
     `Incluye: ${promoJacuzzi.includes}.`,
     ``,
     `## 🔥 Promo ya aplicada`,
-    `Este valor **no es acumulable** con otros descuentos (10%, 25% OFF u otras campañas).`,
+    `Este valor ya es la promo y **no es acumulable** con otros descuentos.`,
     ``,
     `## 💳 Paga seguro aquí`,
     `Realiza el pago de la promo:`,
@@ -548,7 +564,7 @@ function buildPromoJacuzziConfirmMessage(row) {
 }
 
 /**
- * Mensaje post-prerreserva: abono 50% (+10% dto hotel) y pago total 25% dto.
+ * Mensaje post-prerreserva: 10% si abonan el 50%, 20% si pagan el 100%, solo hospedaje.
  * Si es Promo Jacuzzi, no apila beneficios adicionales.
  * @param {{ nombre?: unknown; precio?: unknown; abono?: unknown; tipo?: unknown; pack_tiempo?: unknown }} row
  * @returns {string}
@@ -599,6 +615,7 @@ module.exports = {
   createPendingReservation,
   buildPrereservaConfirmMessage,
   formatQuoteWithPaymentOptions,
+  lodgingPaymentQuote,
   isPromoJacuzziQuoteText,
   isPromoJacuzziBooking,
   firstNameUpper,

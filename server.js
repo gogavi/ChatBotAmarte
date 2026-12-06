@@ -295,7 +295,7 @@ function sanitizeHistoryContent(content) {
  */
 /**
  * Montos de room_rates. Un extra no autoriza el precio de la prerreserva
- * ni el abono del 50% / 25%.
+ * ni el abono del 50% (10% sobre el hospedaje) ni el pago del 100% (20%).
  * @param {{ rateAmounts?: Set<number>; pricesAvailable?: boolean; allowedAmounts?: Set<number> } | null} turn
  * @returns {Set<number>}
  */
@@ -408,7 +408,8 @@ async function runChat(input) {
     reply,
     built.suiteShowcase,
     rateAllowlist(landingTurn),
-    landingTurn ? landingTurn.landing : null
+    landingTurn ? landingTurn.landing : null,
+    message
   );
   reply = enriched.reply;
   suiteVideo = enriched.suiteVideo;

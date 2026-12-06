@@ -122,7 +122,11 @@ const confirm = buildPrereservaConfirmMessage({
 assert.ok(confirm.includes("Hola JOHN,"));
 assert.ok(confirm.includes("pre-reserva"));
 assert.ok(confirm.includes("$210.000"));
-assert.ok(confirm.includes("$315.000"));
+assert.ok(confirm.includes("$378.000"));
+assert.ok(confirm.includes("$168.000"));
+assert.ok(confirm.includes("$336.000"));
+assert.ok(!confirm.includes("$315.000"));
+assert.match(confirm, /solo al hospedaje/i);
 assert.ok(confirm.includes(payment.checkoutUrl));
 assert.ok(confirm.includes("Compártenos el comprobante"));
 
@@ -156,7 +160,9 @@ assert.ok(promoConfirm.includes("Promo Jacuzzi"));
 assert.ok(promoConfirm.includes("no es acumulable"));
 assert.ok(promoConfirm.includes("Promo ya aplicada"));
 assert.ok(!promoConfirm.includes("DESCUENTO ESPECIAL"));
-assert.ok(!promoConfirm.includes("llévate **25% OFF**"));
+assert.ok(!promoConfirm.includes("25%"));
+assert.ok(!/25\s*%/.test(promoConfirm));
 assert.ok(!promoConfirm.includes("10% adicional"));
+assert.ok(!promoConfirm.includes("Abono del 50%"));
 
 console.log("reservationService tests passed");
